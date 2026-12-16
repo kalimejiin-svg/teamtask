@@ -1,0 +1,17 @@
+class: Task
+table: task
+fields:
+  title: String
+  description: String?
+  priority: TaskPriority
+  status: TaskStatus
+  dueDate: DateTime?
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+  userId: UuidValue
+
+indexes:
+  task_user_id_created_at_idx:
+    fields: userId, createdAt
+  task_user_id_due_date_idx:
+    fields: userId, dueDate

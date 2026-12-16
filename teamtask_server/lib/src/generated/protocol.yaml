@@ -1,0 +1,33 @@
+emailIdp:
+  - startOtpLogin:
+  - verifyOtpLoginCode:
+  - finishOtpLogin:
+  - finishOtpRegistration:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+greeting:
+  - hello:
+profile:
+  - removeUserImage:
+  - setUserImage:
+  - changeUserName:
+  - changeFullName:
+  - get:
+task:
+  - createTask:
+  - getMyTasks:
+  - getTaskById:
+  - updateTask:
+  - deleteTask:
+  - toggleTaskStatus:
+  - searchTasks:
+  - filterTasks:
+  - getTaskStatistics:

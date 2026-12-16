@@ -1,0 +1,54 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: '4.2.0'
+      # Disposable test-only values. Never use these for a real deployment.
+      SERVERPOD_PASSWORD_database: 'teamtask-ci-database-password-not-a-secret'
+      SERVERPOD_PASSWORD_redis: 'teamtask-ci-redis-password-not-a-secret'
+      SERVERPOD_PASSWORD_emailSecretHashPepper: 'teamtask-ci-email-pepper-not-a-secret'
+      SERVERPOD_PASSWORD_jwtHmacSha512PrivateKey: 'teamtask-ci-jwt-hmac-key-not-a-secret'
+      SERVERPOD_PASSWORD_jwtRefreshTokenHashPepper: 'teamtask-ci-refresh-token-pepper-not-a-secret'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+
+      # The test config sets `database.dataPath`, so the tests run against an
+      # embedded PostgreSQL that Serverpod starts itself. No Docker needed.
+      # The binaries are downloaded once and cached here between runs. The
+      # bundle changes with the Serverpod version, so the version is in the key.
+      - name: Cache embedded PostgreSQL binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/serverpod/pg-binaries
+          key: serverpod-pg-binaries-${{runner.os}}-${{env.VERSION}}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Install Serverpod CLI
+        run: |
+          dart install serverpod_cli@$VERSION
+          # `dart install` puts executables in the Dart data home, which is not
+          # on the PATH of a GitHub runner.
+          echo "${XDG_STATE_HOME:-$HOME/.local/state}/Dart/install/bin" >> "$GITHUB_PATH"
+
+      - name: Run Serverpod generator
+        working-directory: teamtask_server
+        run: serverpod generate
+
+      - name: Run tests
+        working-directory: teamtask_server
+        run: dart test

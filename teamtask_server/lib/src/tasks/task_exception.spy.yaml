@@ -1,0 +1,4 @@
+exception: TaskException
+fields:
+  code: String
+  message: String
